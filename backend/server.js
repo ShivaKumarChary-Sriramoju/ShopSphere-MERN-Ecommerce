@@ -1,3 +1,4 @@
+import configRoutes from './routes/configRoutes.js';
 import path from 'path'
 import express from 'express'
 import dotenv from 'dotenv'
@@ -21,6 +22,7 @@ if (process.env.NODE_ENV === 'development') {
   app.use(morgan('dev'))
 }
 
+app.use('/api/config', configRoutes);
 app.use(express.json())
 
 app.use('/api/products', productRoutes)
