@@ -1,4 +1,4 @@
-# ProShop eCommerce Platform
+# ShopSphere eCommerce Platform
 
 > eCommerce platform built with the MERN stack & Redux.
 

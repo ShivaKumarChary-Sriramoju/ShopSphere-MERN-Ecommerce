@@ -10,10 +10,12 @@ import {
   getOrderDetails,
   payOrder,
   deliverOrder,
+  cancelOrder,
 } from '../actions/orderActions'
 import {
   ORDER_PAY_RESET,
   ORDER_DELIVER_RESET,
+  ORDER_CANCEL_RESET,
 } from '../constants/orderConstants'
 
 const OrderScreen = ({ match, history }) => {
@@ -34,6 +36,9 @@ const OrderScreen = ({ match, history }) => {
 
   const userLogin = useSelector((state) => state.userLogin)
   const { userInfo } = userLogin
+
+  const orderCancel = useSelector((state) => state.orderCancel)
+  const { loading: loadingCancel, success: successCancel } = orderCancel
 
   if (!loading) {
     //   Calculate prices
@@ -63,9 +68,16 @@ const OrderScreen = ({ match, history }) => {
       document.body.appendChild(script)
     }
 
-    if (!order || successPay || successDeliver || order._id !== orderId) {
+    if (
+      !order ||
+      successPay ||
+      successDeliver ||
+      successCancel ||
+      order._id !== orderId
+    ) {
       dispatch({ type: ORDER_PAY_RESET })
       dispatch({ type: ORDER_DELIVER_RESET })
+      dispatch({ type: ORDER_CANCEL_RESET })
       dispatch(getOrderDetails(orderId))
     } else if (!order.isPaid) {
       if (!window.paypal) {
@@ -85,6 +97,12 @@ const OrderScreen = ({ match, history }) => {
     dispatch(deliverOrder(order))
   }
 
+  const cancelHandler = () => {
+    if (window.confirm('Are you sure you want to cancel this order?')) {
+      dispatch(cancelOrder(orderId))
+    }
+  }
+
   return loading ? (
     <Loader />
   ) : error ? (
@@ -95,6 +113,9 @@ const OrderScreen = ({ match, history }) => {
       <Row>
         <Col md={8}>
           <ListGroup variant='flush'>
+            {successCancel && (
+              <Message variant='success'>Order Cancelled Successfully</Message>
+            )}
             <ListGroup.Item>
               <h2>Shipping</h2>
               <p>
@@ -112,7 +133,11 @@ const OrderScreen = ({ match, history }) => {
               </p>
               {order.isDelivered ? (
                 <Message variant='success'>
-                  Delivered on {order.deliveredAt}
+                  Delivered on {new Date(order.deliveredAt).toLocaleString('en-IN')}
+                </Message>
+              ) : order.isCancelled ? (
+                <Message variant='danger'>
+                  Cancelled on {new Date(order.cancelledAt).toLocaleString('en-IN')}
                 </Message>
               ) : (
                 <Message variant='danger'>Not Delivered</Message>
@@ -126,7 +151,11 @@ const OrderScreen = ({ match, history }) => {
                 {order.paymentMethod}
               </p>
               {order.isPaid ? (
-                <Message variant='success'>Paid on {order.paidAt}</Message>
+                <Message variant='success'>
+                  Paid on {new Date(order.paidAt).toLocaleString('en-IN')}
+                </Message>
+              ) : order.paymentMethod === 'COD' ? (
+                <Message variant='info'>Cash on Delivery - To be paid upon receipt</Message>
               ) : (
                 <Message variant='danger'>Not Paid</Message>
               )}
@@ -195,7 +224,7 @@ const OrderScreen = ({ match, history }) => {
                   <Col>${order.totalPrice}</Col>
                 </Row>
               </ListGroup.Item>
-              {!order.isPaid && (
+              {!order.isPaid && order.paymentMethod !== 'COD' && (
                 <ListGroup.Item>
                   {loadingPay && <Loader />}
                   {!sdkReady ? (
@@ -206,6 +235,13 @@ const OrderScreen = ({ match, history }) => {
                       onSuccess={successPaymentHandler}
                     />
                   )}
+                </ListGroup.Item>
+              )}
+              {order.paymentMethod === 'COD' && !order.isPaid && (
+                <ListGroup.Item>
+                  <Message variant='info'>
+                    Our team will contact you soon for order verification.
+                  </Message>
                 </ListGroup.Item>
               )}
               {loadingDeliver && <Loader />}
@@ -220,6 +256,22 @@ const OrderScreen = ({ match, history }) => {
                       onClick={deliverHandler}
                     >
                       Mark As Delivered
+                    </Button>
+                  </ListGroup.Item>
+                )}
+              {!order.isPaid &&
+                !order.isCancelled &&
+                !order.isDelivered &&
+                userInfo &&
+                userInfo._id === order.user._id && (
+                  <ListGroup.Item>
+                    {loadingCancel && <Loader />}
+                    <Button
+                      type='button'
+                      className='btn btn-danger btn-block'
+                      onClick={cancelHandler}
+                    >
+                      Delete / Cancel Order
                     </Button>
                   </ListGroup.Item>
                 )}

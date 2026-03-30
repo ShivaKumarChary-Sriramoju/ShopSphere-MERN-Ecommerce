@@ -126,28 +126,38 @@ const ProfileScreen = ({ location, history }) => {
                 <th>DATE</th>
                 <th>TOTAL</th>
                 <th>PAID</th>
-                <th>DELIVERED</th>
+                <th>METHOD</th>
+                <th>STATUS</th>
                 <th></th>
               </tr>
             </thead>
             <tbody>
-              {orders.map((order) => (
+              {orders
+                .filter(
+                  (order) => order.paymentMethod === 'COD' || order.isPaid
+                )
+                .map((order) => (
                 <tr key={order._id}>
                   <td>{order._id}</td>
-                  <td>{order.createdAt.substring(0, 10)}</td>
-                  <td>{order.totalPrice}</td>
+                  <td>{new Date(order.createdAt).toLocaleDateString('en-IN')}</td>
+                  <td>${order.totalPrice}</td>
                   <td>
                     {order.isPaid ? (
-                      order.paidAt.substring(0, 10)
+                      new Date(order.paidAt).toLocaleDateString('en-IN')
+                    ) : order.paymentMethod === 'COD' ? (
+                      <span className='text-info'>COD</span>
                     ) : (
                       <i className='fas fa-times' style={{ color: 'red' }}></i>
                     )}
                   </td>
+                  <td>{order.paymentMethod}</td>
                   <td>
-                    {order.isDelivered ? (
-                      order.deliveredAt.substring(0, 10)
+                    {order.isCancelled ? (
+                      <span className='text-danger'>Cancelled</span>
+                    ) : order.isDelivered ? (
+                      <span className='text-success'>Delivered</span>
                     ) : (
-                      <i className='fas fa-times' style={{ color: 'red' }}></i>
+                      <span className='text-warning'>Pending</span>
                     )}
                   </td>
                   <td>

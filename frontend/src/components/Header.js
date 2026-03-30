@@ -21,12 +21,30 @@ const Header = () => {
       <Navbar bg='dark' variant='dark' expand='lg' collapseOnSelect>
         <Container>
           <LinkContainer to='/'>
-            <Navbar.Brand>ProShop</Navbar.Brand>
+            <Navbar.Brand>
+              <i className='fas fa-shopping-bag mr-2'></i>
+              ShopSphere
+            </Navbar.Brand>
           </LinkContainer>
           <Navbar.Toggle aria-controls='basic-navbar-nav' />
           <Navbar.Collapse id='basic-navbar-nav'>
             <Route render={({ history }) => <SearchBox history={history} />} />
             <Nav className='ml-auto'>
+              <NavDropdown title='Categories' id='categorymenu'>
+                <LinkContainer to='/category/Electronics'>
+                  <NavDropdown.Item>Electronics</NavDropdown.Item>
+                </LinkContainer>
+                <LinkContainer to='/category/Clothing'>
+                  <NavDropdown.Item>Clothing</NavDropdown.Item>
+                </LinkContainer>
+                <LinkContainer to='/category/Accessories'>
+                  <NavDropdown.Item>Accessories</NavDropdown.Item>
+                </LinkContainer>
+                <NavDropdown.Divider />
+                <LinkContainer to='/'>
+                  <NavDropdown.Item>All Categories</NavDropdown.Item>
+                </LinkContainer>
+              </NavDropdown>
               <LinkContainer to='/cart'>
                 <Nav.Link>
                   <i className='fas fa-shopping-cart'></i> Cart

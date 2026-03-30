@@ -37,17 +37,27 @@ const PaymentScreen = ({ history }) => {
               id='PayPal'
               name='paymentMethod'
               value='PayPal'
-              checked
+              checked={paymentMethod === 'PayPal'}
               onChange={(e) => setPaymentMethod(e.target.value)}
             ></Form.Check>
-            {/* <Form.Check
+            <Form.Check
               type='radio'
-              label='Stripe'
+              label='Stripe / Debit Card'
               id='Stripe'
               name='paymentMethod'
               value='Stripe'
+              checked={paymentMethod === 'Stripe'}
               onChange={(e) => setPaymentMethod(e.target.value)}
-            ></Form.Check> */}
+            ></Form.Check>
+            <Form.Check
+              type='radio'
+              label='Cash on Delivery'
+              id='COD'
+              name='paymentMethod'
+              value='COD'
+              checked={paymentMethod === 'COD'}
+              onChange={(e) => setPaymentMethod(e.target.value)}
+            ></Form.Check>
           </Col>
         </Form.Group>
 

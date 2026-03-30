@@ -55,6 +55,8 @@ const App = () => {
             component={HomeScreen}
             exact
           />
+          <Route path='/category/:category' component={HomeScreen} exact />
+          <Route path='/category/:category/page/:pageNumber' component={HomeScreen} exact />
           <Route path='/' component={HomeScreen} exact />
         </Container>
       </main>

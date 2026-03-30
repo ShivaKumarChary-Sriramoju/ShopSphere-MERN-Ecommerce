@@ -1,5 +1,6 @@
 import asyncHandler from 'express-async-handler'
 import Order from '../models/orderModel.js'
+import sendEmail from '../utils/sendEmail.js'
 
 // @desc    Create new order
 // @route   POST /api/orders
@@ -32,6 +33,30 @@ const addOrderItems = asyncHandler(async (req, res) => {
     })
 
     const createdOrder = await order.save()
+
+    // Send order confirmation via email/message
+    const message = `
+      Hi ${req.user.name},
+      
+      Thank you for shopping at ShopSphere! 
+      
+      Your order ${createdOrder._id} has been confirmed. 
+      Payment Method: ${paymentMethod === 'COD' ? 'Cash on Delivery' : paymentMethod}
+      Total Amount: $${totalPrice}
+      
+      We will notify you once your items are out for delivery. 
+      Enjoy your ShopSphere items!
+    `
+
+    try {
+      await sendEmail({
+        email: req.user.email,
+        subject: 'ShopSphere - Order Confirmation',
+        message: message,
+      })
+    } catch (error) {
+      console.error('Email could not be sent', error)
+    }
 
     res.status(201).json(createdOrder)
   }
@@ -114,11 +139,31 @@ const getOrders = asyncHandler(async (req, res) => {
   res.json(orders)
 })
 
+// @desc    Update order to cancelled
+// @route   GET /api/orders/:id/cancel
+// @access  Private
+const updateOrderToCancelled = asyncHandler(async (req, res) => {
+  const order = await Order.findById(req.params.id)
+
+  if (order) {
+    order.isCancelled = true
+    order.cancelledAt = Date.now()
+
+    const updatedOrder = await order.save()
+
+    res.json(updatedOrder)
+  } else {
+    res.status(404)
+    throw new Error('Order not found')
+  }
+})
+
 export {
   addOrderItems,
   getOrderById,
   updateOrderToPaid,
   updateOrderToDelivered,
+  updateOrderToCancelled,
   getMyOrders,
   getOrders,
 }
